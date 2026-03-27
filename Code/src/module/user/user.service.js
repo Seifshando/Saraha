@@ -1,12 +1,10 @@
-import {
-  ACCESS_TOKEN_EXPIRES_IN,
-  REFRESH_TOKEN_EXPIRES_IN,
-} from "../../../config/config.service.js";
+import { REFRESH_TOKEN_EXPIRES_IN } from "../../../config/config.service.js";
 import {
   compareHash,
   ConflictException,
   createLoginCredential,
   encryption,
+  eventEmitter,
   generateHash,
   hashApproachEnum,
   LogoutEnum,
@@ -19,7 +17,7 @@ import {
   revokeTokenKey,
   set,
 } from "../../common/services/redis.service.js";
-import { create, findOne, updateOne } from "../../DB/db.repository.js";
+import { findOne, findOneAndUpdate } from "../../DB/db.repository.js";
 import { UserModel } from "../../DB/index.js";
 
 const createRevokeToken = async ({ UserID, jti, ttl }) => {
@@ -54,24 +52,37 @@ export const shareProfile = async (userId) => {
 };
 
 export const profileImage = async (file, user) => {
-  user.profilePicture = file.finalPath;
-  await user.save();
+  // 1. التأكد إن فيه ملف رفعته من الـ Postman
+  if (!file) {
+    throw NotFoundException({ message: "No file uploaded" });
+  }
 
-  return user;
+  // 2. تحديث لينك الصورة (مع Cloudinary بنستخدم file.path)
+  const updatedUser = await findOneAndUpdate({
+    model: UserModel,
+    filter: { _id: user._id },
+    data: { profilePicture: file.path }, // تأكد إن اسم الفيلد في السكيما profilePicture
+    select: "-password -oldPasswords",
+  });
+
+  return updatedUser;
 };
 
 export const profileCoverImage = async (files, user) => {
-  user.profileCoverImage = files.map((file) => file.finalPath);
-  await user.save();
+  if (!files || files.length === 0) return user;
 
-  return user;
+  const attachments = files.map((file) => file.path);
+
+  // 🚀 ابعت الـ Event وماتستناش الـ Database Update
+  eventEmitter.emit("updateUserMedia", {
+    userId: user._id,
+    updateData: { $set: { profileCoverImage: attachments } },
+  });
+
+  // رجع اللينكات الجديدة فوراً عشان الـ Router يبعتها في الـ Response
+  return attachments;
 };
-
 export const routate_token = async (user, { UserID, iat, jti }, issuer) => {
-  // if ((iat + ACCESS_TOKEN_EXPIRES_IN) * 1000 >= Date.now() + 300000) {
-  //   throw ConflictException({ message: "current access token still valid" });
-  // }
-
   await createRevokeToken({ UserID, jti, ttl: iat + REFRESH_TOKEN_EXPIRES_IN });
   return createLoginCredential(user, issuer);
 };

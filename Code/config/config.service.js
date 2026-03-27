@@ -42,3 +42,6 @@ export const REDIS_URI = process.env.REDIS_URI;
 export const EMAIL_APP = process.env.EMAIL_APP;
 export const EMAIL_APP_PASSWORD = process.env.EMAIL_APP_PASSWORD;
 export const Application_Name = process.env.Application_Name;
+export const CLOUD_NAME = process.env.CLOUD_NAME;
+export const CLOUD_API_KEY = process.env.CLOUD_API_KEY;
+export const CLOUD_API_SECRET_KEY = process.env.CLOUD_API_SECRET_KEY;

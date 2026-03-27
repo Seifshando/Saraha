@@ -92,8 +92,9 @@ export const findOneAndUpdate = async ({
   filter = {},
   data = {},
   options = { new: true, runValidators: true },
+  select = {}
 } = {}) => {
-  const result = await model.findOneAndUpdate(filter, data, options);
+  const result = await model.findOneAndUpdate(filter, data, options).select(select);
 
   return result;
 };

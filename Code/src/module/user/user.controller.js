@@ -21,6 +21,7 @@ import {
 import { endPoint } from "./user.authorization.js";
 import { validation } from "../../middleware/validation.middleware.js";
 import * as validators from "./user.validation.js";
+import { uploadCloud } from "../../common/utils/cloudinary.js";
 
 const router = Router();
 
@@ -43,29 +44,35 @@ router.get("/:userId/share-profile", async (req, res) => {
 router.patch(
   "/profile-image",
   authintecation(),
-  localMulter({
-    customPath: "user/profile",
-    validation: [...fileFieldValidation.image, ...fileFieldValidation.video],
-    maxSize: 10,
-  }).single("attachment"),
+  uploadCloud.single("image"),
   validation(validators.profileImage),
   async (req, res, next) => {
-    const account = await profileImage(req.file, req.user);
-    return SuccessResponse({ res, data: { account } });
+    const imageUrl = req.file.path;
+    const account = await profileImage(imageUrl, req.user);
+    return SuccessResponse({ res, data: { account, url: imageUrl } });
   },
 );
 
 router.patch(
   "/profile-cover-image",
   authintecation(),
-  localMulter({
-    customPath: "user/profile",
-    validation: [...fileFieldValidation.image, ...fileFieldValidation.video],
-    maxSize: 10,
-  }).array("attachments", 2),
+  uploadCloud.array("attachments", 2),
   async (req, res, next) => {
-    const account = await profileCoverImage(req.files, req.user);
-    return SuccessResponse({ res, data: { account } });
+    if (!req.files || req.files.length === 0) {
+      return next(
+        new Error("Please upload at least one image", { cause: 400 }),
+      );
+    }
+
+    const attachments = await profileCoverImage(req.files, req.user);
+
+    return SuccessResponse({
+      res,
+      data: {
+        message: "Images are being processed",
+        urls: attachments,
+      },
+    });
   },
 );
 

@@ -5,12 +5,19 @@ import {
 } from "../../common/index.js";
 
 export const updatePassword = {
-  body: joi.object().keys({
-    oldPassword: generalValidationFields.password.required(),
-    password: generalValidationFields.password.not(joi.ref("oldPassword")).required(),
-    confirmPassword: generalValidationFields.confirmPassword("password").required(),
-  }).required()
-}
+  body: joi
+    .object()
+    .keys({
+      oldPassword: generalValidationFields.password.required(),
+      password: generalValidationFields.password
+        .not(joi.ref("oldPassword"))
+        .required(),
+      confirmPassword: generalValidationFields
+        .confirmPassword("password")
+        .required(),
+    })
+    .required(),
+};
 
 export const sharedProfile = {
   params: joi

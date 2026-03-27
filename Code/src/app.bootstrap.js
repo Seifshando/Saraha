@@ -4,7 +4,6 @@ import { authRouter, messageRouter, userRouter } from "./module/index.js";
 import { globalErrorHandling } from "./common/index.js";
 import { checkConnection, connectDB } from "./DB/index.js";
 import cors from "cors";
-import { resolve } from "node:path";
 import helmet from "helmet";
 
 async function bootstrap() {
@@ -18,7 +17,6 @@ async function bootstrap() {
   };
 
   app.use(cors(whiteList), helmet(), express.json());
-  app.use("/uploads", express.static(resolve("../uploads/")));
 
   app.set("trust proxy", true);
 

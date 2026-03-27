@@ -45,12 +45,13 @@ export const generalValidationFields = {
           .string()
           .valid(...Object.values(validation))
           .required(),
-        finalPath: joi.string().required(),
-        destination: joi.string().required(),
-        filename: joi.string().required(),
-        path: joi.string().required(),
+        path: joi.string().required(), // ده أهم فيلد لأنه لينك الصورة على Cloudinary
         size: joi.number().required(),
+        // الفيلدات دي كانت إجبارية زمان، دلوقتي هنخليها Optional عشان الـ Validation ميفشلش
+        filename: joi.string().optional(),
+        destination: joi.string().optional(),
       })
+      .unknown(true)
       .required();
   },
 
