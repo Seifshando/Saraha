@@ -1,0 +1,36 @@
+{
+  "name": "part1",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "./src/main.js",
+  "engines": {
+    "node": "24.11.0"
+  },
+  "scripts": {
+    "start:dev": "cross-env NODE_ENV=development TEST=1 node --watch-path=. ./src/main.js",
+    "start:prod": "cross-env NODE_ENV=production TEST=2 node ./src/main.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "axios": "^1.13.6",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.1",
+    "geoip-lite": "^2.0.1",
+    "google-auth-library": "^10.6.1",
+    "helmet": "^8.1.0",
+    "joi": "^18.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.5",
+    "multer": "^2.1.1",
+    "nodemailer": "^8.0.2",
+    "redis": "^5.11.0"
+  }
+}

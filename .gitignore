@@ -1,6 +1,4 @@
-/Code/config/.env.development
-/Code/config/.env.production
-/Code/node_modules
-./uploads
-
-
+Code/node_modules/
+Code/config/.env.development
+Code/config/.env.production
+uploads/
